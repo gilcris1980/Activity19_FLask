@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Activity 19 | Login</title>
+    <style>
+        :root { --neon-blue: #00d4ff; --dark-bg: #0b0e14; --card-bg: #161b22; }
+        body { background-color: var(--dark-bg); color: white; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .container { background-color: var(--card-bg); padding: 30px; border-radius: 15px; border: 1px solid rgba(0, 212, 255, 0.2); box-shadow: 0 0 20px rgba(0, 0, 0, 0.5); width: 350px; text-align: center; }
+        h2 { color: var(--neon-blue); margin-bottom: 20px; }
+        input { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; color: white; display: block; margin: 15px 0; padding: 12px; width: 100%; box-sizing: border-box; }
+        input:focus { outline: none; border-color: var(--neon-blue); box-shadow: 0 0 5px var(--neon-blue); }
+        button { background: linear-gradient(45deg, #0082ad, var(--neon-blue)); color: white; border: none; padding: 12px; width: 100%; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        button:hover { opacity: 0.9; transform: scale(1.02); }
+        #loginMsg { margin-top: 15px; font-size: 14px; color: #8b949e; }
+        a { color: var(--neon-blue); text-decoration: none; font-size: 13px; display: block; margin-top: 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>LOGIN</h2>
+        <input type="email" id="loginEmail" placeholder="Email">
+        <input type="password" id="loginPass" placeholder="Password">
+        <button onclick="handleLogin()">ENTER SYSTEM</button>
+        <p id="loginMsg"></p>
+        
+        <!-- Link para sa Forgot Password -->
+        <a onclick="handleForgot()">Forgot Password?</a>
+        <a href="register.html">Don't have an account? Register</a>
+    </div>
+
+    <script>
+        async function handleLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPass').value;
+            const msg = document.getElementById('loginMsg');
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({email, password})
+                });
+                const data = await response.json();
+                
+                if (response.ok) {
+                    msg.innerText = "Login Successful!";
+                    msg.style.color = "lightgreen";
+                    localStorage.setItem('user_id', data.user_id);
+                    localStorage.setItem('username', data.username);
+                    localStorage.setItem('profile_pic', data.profile_pic);
+                    setTimeout(() => { window.location.href = "index.html"; }, 1500);
+                } else {
+                    msg.innerText = data.message;
+                    msg.style.color = "red";
+                }
+            } catch (err) {
+                msg.innerText = "Error connecting to server.";
+            }
+        }
+
+        // --- FORGOT PASSWORD LOGIC ---
+        async function handleForgot() {
+            const email = prompt("Enter your registered email:");
+            if (!email) return;
+
+            const response = await fetch('http://127.0.0.1:5000/api/forgot-password', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ email })
+            });
+            const data = await response.json();
+            alert(data.message);
+
+            if (response.ok) {
+                const token = prompt("Enter the reset token from your email:");
+                const new_password = prompt("Enter your new password:");
+                
+                if (!token || !new_password) return;
+
+                const res2 = await fetch('http://127.0.0.1:5000/api/reset-password', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ token, new_password })
+                });
+                const data2 = await res2.json();
+                alert(data2.message);
+            }
+        }
+    </script>
+</body>
+</html>

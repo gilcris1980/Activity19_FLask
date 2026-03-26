@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity 19 | Register</title>
+    <style>
+        :root { --neon-blue: #00d4ff; --dark-bg: #0b0e14; --card-bg: #161b22; }
+        body { background-color: var(--dark-bg); color: white; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .container { background-color: var(--card-bg); padding: 30px; border-radius: 15px; border: 1px solid rgba(0, 212, 255, 0.2); box-shadow: 0 0 20px rgba(0, 0, 0, 0.5); width: 350px; text-align: center; }
+        h2 { color: var(--neon-blue); margin-bottom: 20px; }
+        input { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; color: white; display: block; margin: 15px 0; padding: 12px; width: 100%; box-sizing: border-box; }
+        input:focus { outline: none; border-color: var(--neon-blue); box-shadow: 0 0 5px var(--neon-blue); }
+        button { background: linear-gradient(45deg, #0082ad, var(--neon-blue)); color: white; border: none; padding: 12px; width: 100%; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        button:hover { opacity: 0.9; transform: scale(1.02); }
+        #msg { margin-top: 15px; font-size: 14px; color: #8b949e; }
+        a { color: var(--neon-blue); text-decoration: none; font-size: 13px; display: block; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>SIGN UP</h2>
+        <input type="text" id="username" placeholder="Username">
+        <input type="email" id="email" placeholder="Email Address">
+        <input type="password" id="password" placeholder="Password">
+        <button onclick="handleRegister()">SEND VERIFICATION</button>
+        <p id="msg"></p>
+        <a href="Login.html">Already have an account? Login</a>
+    </div>
+
+    <script>
+        async function handleRegister() {
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const msg = document.getElementById('msg');
+
+            // 1. Check kung may laman lahat
+            if(!username || !email || !password) {
+                alert("Opps! Punan mo muna lahat ng fields.");
+                msg.innerText = "Please fill all fields!";
+                msg.style.color = "red";
+                return;
+            }
+
+            msg.innerText = "Sending verification... Please wait.";
+            msg.style.color = "white";
+
+            try {
+                // 2. Subukan kumonekta sa Python (Backend)
+                const response = await fetch('http://127.0.0.1:5000/api/register', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username, email, password})
+                });
+
+                const data = await response.json();
+
+                if(response.ok) {
+                    alert("Tagumpay! Pakicheck ang iyong email para sa verification link.");
+                    msg.innerText = data.message;
+                    msg.style.color = "lightgreen";
+                } else {
+                    alert("Error: " + data.message);
+                    msg.innerText = data.message;
+                    msg.style.color = "red";
+                }
+
+            } catch (err) {
+                // 3. Kapag hindi makakonekta (baka hindi naka-run ang app.py)
+                alert("Connection Failed! Siguraduhin na naka-RUN ang 'python app.py' sa VS Code Terminal mo.");
+                msg.innerText = "Error: Backend is not running!";
+                msg.style.color = "red";
+            }
+        }
+    </script>
+</body>
+</html>
